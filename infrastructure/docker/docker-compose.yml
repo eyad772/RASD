@@ -1,0 +1,58 @@
+services:
+  database:
+    image: postgis/postgis:16-3.4
+    container_name: geoai-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-geoai}
+      POSTGRES_USER: ${POSTGRES_USER:-geoai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/001-init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  backend:
+    build: {context: ../../src/backend, dockerfile: Dockerfile}
+    container_name: geoai-backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-geoai}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB:-geoai}
+      CORS_ORIGINS: http://localhost:${FRONTEND_PORT:-3000}
+    ports: ["${BACKEND_PORT:-8000}:8000"]
+    depends_on:
+      database: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  frontend:
+    build: {context: ../../src/frontend, dockerfile: Dockerfile}
+    container_name: geoai-frontend
+    restart: unless-stopped
+    ports: ["${FRONTEND_PORT:-3000}:80"]
+    depends_on:
+      backend: {condition: service_healthy}
+
+  martin:
+    image: ghcr.io/maplibre/martin:v0.15.0
+    container_name: geoai-martin
+    restart: unless-stopped
+    command: ["--listen-addresses", "0.0.0.0:3000", "postgresql://${POSTGRES_USER:-geoai}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB:-geoai}"]
+    ports: ["${MARTIN_PORT:-3001}:3000"]
+    depends_on:
+      database: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/catalog || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+volumes:
+  postgres_data:

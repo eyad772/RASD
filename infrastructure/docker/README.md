@@ -1,28 +1,41 @@
-# Infrastructure — Docker
+# Infrastructure — Docker Development Environment
 
-This directory contains Docker-related configuration files for the GeoAI Urban Growth & Telecom Infrastructure Intelligence platform.
+This directory contains the Docker Compose configuration and supporting assets to run the GeoAI platform services locally.
 
-## Purpose
+---
 
-- Dockerfiles for building application service images.
-- Docker Compose configurations for local development and testing environments.
-- Supporting scripts and configuration files for containerized services.
+## Services Overview
 
-## Status
+| Container Name | Service | Base Image | Port Mapping | Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| `geoai-database` | `database` | `postgis/postgis:16-3.4` | `5432:5432` | PostgreSQL with PostGIS extension for spatial vector data |
+| `geoai-backend` | `backend` | Custom (`python:3.12-slim`) | `8000:8000` | FastAPI application server with health checks |
+| `geoai-frontend` | `frontend` | Custom (`node:20` + `nginx:1.27`) | `3000:80` | React web application served via Nginx reverse proxy |
+| `geoai-martin` | `martin` | `ghcr.io/maplibre/martin:v0.15.0` | `3001:3000` | High-performance vector tile server (MVT) |
 
-🚧 **Not yet configured.** Technology stack decisions are pending.
+---
 
-## Structure (Planned)
+## Directory Contents
 
-```text
-docker/
-├── Dockerfile.*           # Service-specific Dockerfiles (TBD)
-├── docker-compose.yml     # Primary Compose file for local development (TBD)
-├── docker-compose.dev.yml # Development overrides (TBD)
-├── .env.example           # Example environment variables (TBD)
-└── README.md              # This file
-```
+- **`docker-compose.yml`**: Defines the services, networks, volumes, health checks, and startup order.
+- **`.env.example`**: Template environment variables for local configuration.
+- **`init-db.sql`**: Database startup script to ensure PostGIS extensions and application schemas exist.
 
-## Usage
+---
 
-Usage instructions will be added once Dockerfiles and Compose configurations are created.
+## Quick Start
+
+1. Create your local environment file:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+2. Start the services:
+   ```powershell
+   docker compose up --build -d
+   ```
+3. Stop the services:
+   ```powershell
+   docker compose down
+   ```
+
+For detailed setup instructions and troubleshooting, see [DEVELOPMENT_SETUP.md](../../docs/DEVELOPMENT_SETUP.md).

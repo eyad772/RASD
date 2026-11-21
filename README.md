@@ -1,102 +1,108 @@
 # GeoAI Urban Growth & Telecom Infrastructure Intelligence Platform
 
-A geospatial AI platform for analyzing urban growth patterns and optimizing telecom infrastructure planning.
+A geospatial artificial intelligence platform designed to analyze urban expansion patterns and provide data-driven insights for telecom infrastructure planning.
 
 ---
 
 ## 🎯 Project Objectives
 
-- **Urban Growth Analysis** — Leverage geospatial AI to monitor, model, and predict urban expansion patterns.
-- **Telecom Infrastructure Intelligence** — Provide data-driven insights for strategic telecom infrastructure planning and deployment.
-- **Integrated Decision Support** — Combine urban growth data with telecom network analysis to support informed decision-making.
+- **Urban Growth Analysis** — Ingest and process multi-spectral satellite imagery to detect and forecast urban expansion.
+- **Telecom Infrastructure Intelligence** — Correlate urban growth projections with network demand to identify underserved areas and screen cell tower candidates.
+- **Integrated Decision Support** — Deliver spatial layers and interactive maps via modern web and tile-serving technologies.
 
 ---
 
-## 📋 Current Status
+## 📋 Project Status
 
-| Milestone                        | Status        |
-| -------------------------------- | ------------- |
-| Project structure initialized    | ✅ Complete   |
-| Development environment verified | ✅ Complete   |
-| Technology stack selection       | 🔲 Pending   |
-| Application development          | 🔲 Not started |
-| Testing & QA                     | 🔲 Not started |
-| Deployment pipeline              | 🔲 Not started |
+| Component | Status | Details |
+| :--- | :--- | :--- |
+| **Development Environment** | ✅ Verified | Docker Desktop, Compose v2, Git, and WSL 2 active |
+| **Docker Infrastructure** | ✅ Operational | PostgreSQL/PostGIS, FastAPI backend, React frontend, and Martin vector tile server running |
+| **Architecture Documentation** | ✅ Detailed | Core vs. optional technologies, service communication, and storage strategies documented |
+| **GeoAI & ML Models** | 🔲 Planned | Image preparation (P1), building mapping (P2), and urban growth prediction (P3) |
+| **Telecom Analytics** | 🔲 Planned | Network demand estimation (P4) and candidate tower planning (P5) |
 
-> **Note:** This repository currently contains only the project scaffolding and documentation. Application development has not yet started. The technology stack has not been selected.
-
----
-
-## 🛠️ Prerequisites
-
-Before you begin, ensure you have the following installed:
-
-| Tool             | Minimum Version | Installation Guide                                                 |
-| ---------------- | --------------- | ------------------------------------------------------------------ |
-| Docker Desktop   | 20.x+           | [docker.com](https://www.docker.com/products/docker-desktop/)      |
-| Docker Compose   | v2.x+           | Included with Docker Desktop                                       |
-| Git              | 2.x+            | [git-scm.com](https://git-scm.com/downloads)                      |
-| WSL 2 (Windows)  | —               | [Microsoft Docs](https://learn.microsoft.com/en-us/windows/wsl/)   |
-| VS Code          | Latest           | [code.visualstudio.com](https://code.visualstudio.com/)            |
+> **Note:** The current repository establishes the verified technical foundation and container infrastructure. No machine learning models or satellite datasets have been ingested yet.
 
 ---
 
-## 🚀 Getting Started
+## 🛠️ Technology Stack
 
-### 1. Clone the Repository
+- **Backend & APIs:** Python 3.12, FastAPI, Uvicorn
+- **Spatial Database:** PostgreSQL 16 + PostGIS 3.4
+- **Vector Tile Server:** Martin (Rust-based MVT server)
+- **Frontend UI:** React 18, Nginx reverse proxy (MapLibre GL planned)
+- **Geospatial Processing (Planned):** GDAL, Rasterio, GeoPandas, NumPy, pandas, SciPy
+- **Deep Learning (Planned):** PyTorch
+- **Orchestration & Tracking (Optional):** Prefect, MLflow
 
-```bash
-git clone <repository-url>
-cd geoai-platform
-```
+---
 
-### 2. Verify Your Environment
+## 🚀 Quick Start
 
+### 1. Prerequisites
+- Docker Desktop with WSL 2 backend running.
+- Git.
+
+### 2. Configure Environment
 ```powershell
-docker --version
-docker compose version
-git --version
-docker run hello-world
+cd infrastructure\docker
+Copy-Item .env.example .env
 ```
 
-### 3. Read the Documentation
+### 3. Launch Services
+```powershell
+docker compose up --build -d
+```
 
-- **[Development Setup](docs/DEVELOPMENT_SETUP.md)** — Detailed environment setup and troubleshooting.
-- **[Architecture Overview](docs/ARCHITECTURE.md)** — High-level system design and architectural decisions.
+### 4. Access Running Services
+- **Web Dashboard:** [http://localhost:3000](http://localhost:3000)
+- **Backend API:** [http://localhost:8000/docs](http://localhost:8000/docs) (or [http://localhost:8000/health](http://localhost:8000/health))
+- **Martin Vector Tile Catalog:** [http://localhost:3001/catalog](http://localhost:3001/catalog)
+- **Database (PostGIS):** `localhost:5432`
 
 ---
 
-## 📁 Project Structure
+## 📁 Repository Structure
 
 ```text
 geoai-platform/
+├── docs/
+│   ├── ARCHITECTURE.md          # Comprehensive system architecture & workflow design
+│   └── DEVELOPMENT_SETUP.md     # Step-by-step developer setup and troubleshooting
 │
-├── infrastructure/          # Infrastructure-as-code and container configs
+├── infrastructure/
 │   └── docker/
-│       └── README.md
+│       ├── .env.example         # Template environment configuration
+│       ├── docker-compose.yml   # Multi-container service definitions
+│       ├── init-db.sql          # PostGIS extension & schema bootstrap
+│       └── README.md            # Docker infrastructure guide
 │
-├── docs/                    # Project documentation
-│   ├── DEVELOPMENT_SETUP.md # Development environment setup guide
-│   └── ARCHITECTURE.md      # Architecture overview and decisions
+├── src/
+│   ├── backend/                 # FastAPI backend placeholder
+│   │   ├── app/
+│   │   │   ├── __init__.py
+│   │   │   └── main.py          # Health & readiness probes
+│   │   ├── Dockerfile
+│   │   └── requirements.txt
+│   │
+│   └── frontend/                # React dashboard placeholder
+│       ├── public/
+│       ├── src/
+│       │   ├── App.css
+│       │   ├── App.js
+│       │   └── index.js
+│       ├── Dockerfile           # Multi-stage build (Node -> Nginx)
+│       ├── nginx.conf           # Reverse proxy configuration
+│       └── package.json
 │
-├── .gitignore               # Git ignore rules
-└── README.md                # This file
+├── .gitignore                   # Excludes env files, raster data, models, logs
+└── README.md                    # Project overview & quick start
 ```
 
-> Additional directories (e.g., `src/`, `tests/`, `scripts/`) will be added once the technology stack is finalized.
-
 ---
 
-## 🤝 Contributing
+## 📚 Further Documentation
 
-> Contributing guidelines will be established as the project progresses.
-
-1. Create a feature branch from `main`.
-2. Make your changes and commit with clear, descriptive messages.
-3. Open a pull request for review.
-
----
-
-## 📄 License
-
-> License to be determined.
+- **[System Architecture](docs/ARCHITECTURE.md)** — Detailed analysis of data flows, service boundaries, storage strategies, and the six-stage roadmap (P1–P6).
+- **[Development Setup Guide](docs/DEVELOPMENT_SETUP.md)** — In-depth setup, verification commands, and troubleshooting common issues.
